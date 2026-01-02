@@ -19,11 +19,11 @@ export function BottomNav() {
                     <span className="text-[10px] font-medium">Home</span>
                 </Link>
                 <Link
-                    href="/search"
-                    className={`flex flex-col items-center justify-center w-12 gap-1 ${isActive('/search') ? 'text-primary' : 'text-muted-foreground hover:text-primary transition-colors'}`}
+                    href="/browse"
+                    className={`flex flex-col items-center justify-center w-12 gap-1 ${isActive('/browse') ? 'text-primary' : 'text-muted-foreground hover:text-primary transition-colors'}`}
                 >
                     <span className="material-symbols-outlined">search</span>
-                    <span className="text-[10px] font-medium">Search</span>
+                    <span className="text-[10px] font-medium">Browse</span>
                 </Link>
                 <Link
                     href="/compare"

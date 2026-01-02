@@ -8,6 +8,14 @@ export function Header() {
 
     const isActive = (path: string) => pathname === path
 
+    const routes = [
+        { href: "/", label: "Home" },
+        { href: "/browse", label: "Browse" },
+        { href: "/compare", label: "Compare" },
+        { href: "/methodology", label: "Methodology" },
+        { href: "/settings", label: "Settings" },
+    ]
+
     return (
         <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
             <div className="flex items-center p-4 justify-between container mx-auto">
@@ -19,12 +27,7 @@ export function Header() {
 
                     {/* Desktop Nav */}
                     <nav className="hidden md:flex items-center gap-6">
-                        {[
-                            { href: "/", label: "Home" },
-                            { href: "/compare", label: "Compare" },
-                            { href: "/methodology", label: "Methodology" },
-                            { href: "/settings", label: "Settings" },
-                        ].map((route) => (
+                        {routes.map((route) => (
                             <Link
                                 key={route.href}
                                 href={route.href}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTrendingCountries, getTrendingLeaders } from "@/services/data-service";
+import { SearchBar } from "@/components/search-bar";
 
 export default async function Home() {
   const trendingLeaders = await getTrendingLeaders();
@@ -27,25 +28,7 @@ export default async function Home() {
 
       {/* Search */}
       <div className="px-4 py-4 md:max-w-xl md:mx-auto w-full">
-        <label className="relative flex flex-col w-full group">
-          <div className="flex w-full items-center rounded-2xl h-12 bg-card shadow-sm border border-border focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden">
-            <div className="text-muted-foreground flex items-center justify-center pl-4">
-              <span className="material-symbols-outlined">search</span>
-            </div>
-            <input
-              className="flex w-full min-w-0 flex-1 resize-none bg-transparent border-none focus:outline-0 focus:ring-0 h-full placeholder:text-muted-foreground px-3 text-base font-normal text-foreground"
-              placeholder="Search leaders, countries..."
-            />
-            <div className="pr-4 text-muted-foreground">
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "20px" }}
-              >
-                mic
-              </span>
-            </div>
-          </div>
-        </label>
+        <SearchBar />
       </div>
 
       {/* Toggles */}

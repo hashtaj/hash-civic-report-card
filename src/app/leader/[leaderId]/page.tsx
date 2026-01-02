@@ -1,228 +1,185 @@
 
 import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getLeaderById, getLeaderReportCard } from "@/services/data-service";
+import { PillarCard } from "@/components/pillar-card";
+import { MetricChart } from "@/components/metric-chart";
 import { ApprovalTrendChart } from "@/components/approval-trend-chart";
 import { SentimentChart } from "@/components/sentiment-chart";
-import { getLeaderById, getLeaderPerformance } from "@/services/data-service";
-import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { MetricChart } from "@/components/metric-chart";
+import { cn } from "@/lib/utils";
 
 export default async function LeaderPage({ params }: { params: Promise<{ leaderId: string }> }) {
     const { leaderId } = await params;
     const leader = await getLeaderById(leaderId);
-    const performance = await getLeaderPerformance(leaderId);
+    const reportCard = await getLeaderReportCard(leaderId);
 
-    if (!leader) {
+    if (!leader || !reportCard) {
         notFound();
     }
 
-    // Calculate generic approval mock for now as it's not in MVP observations yet
-    const currentApproval = 0;
+    // Determine Grade Color
+    const gradeColor =
+        reportCard.overallGrade === "A" ? "text-green-600 bg-green-500/10 border-green-500/20" :
+            reportCard.overallGrade === "B" ? "text-yellow-600 bg-yellow-500/10 border-yellow-500/20" :
+                reportCard.overallGrade === "C" ? "text-orange-600 bg-orange-500/10 border-orange-500/20" :
+                    "text-red-600 bg-red-500/10 border-red-500/20";
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col md:flex-row md:items-start md:justify-center md:gap-8 bg-background pb-24 md:pb-12 md:pt-8 container mx-auto">
+        <div className="container mx-auto pb-24 min-h-screen bg-background text-foreground">
 
-            {/* Mobile Top Bar (Hidden on Desktop) */}
-            <div className="md:hidden flex items-center p-4 pb-2 justify-between sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border w-full">
-                <Link href="/" className="cursor-pointer text-foreground flex size-12 shrink-0 items-center justify-start hover:text-primary transition-colors">
-                    <span className="material-symbols-outlined">arrow_back</span>
-                </Link>
-                <h2 className="text-foreground text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">
-                    Report Card
-                </h2>
-                <div className="flex w-12 items-center justify-end">
-                    <button className="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 bg-transparent text-foreground gap-2 text-base font-bold leading-normal tracking-[0.015em] min-w-0 p-0 hover:text-primary transition-colors">
-                        <span className="material-symbols-outlined">share</span>
-                    </button>
+            {/* 1. Header: Leader Summary */}
+            <header className="flex flex-col md:flex-row items-center md:items-start gap-8 py-8 md:py-12 border-b border-border">
+                {/* Profile Image & Flag */}
+                <div className="relative shrink-0">
+                    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-card shadow-xl">
+                        <img
+                            src={leader.imageUrl || "/assets/placeholder-leader.png"}
+                            alt={leader.name}
+                            className="w-full h-full object-cover"
+                        />
+                    </div>
+                    <div className="absolute -bottom-2 -right-2 w-12 h-12 rounded-full overflow-hidden border-4 border-background shadow-md bg-white">
+                        <img
+                            src={leader.country.flagUrl || "/assets/placeholder-flag.png"}
+                            alt={leader.country.name}
+                            className="w-full h-full object-cover"
+                        />
+                    </div>
                 </div>
-            </div>
 
-            {/* LEFT COLUMN: Profile (Sticky on Desktop) */}
-            <div className="w-full md:w-1/3 md:max-w-xs md:sticky md:top-24 flex flex-col gap-6">
-                {/* ProfileHeader */}
-                <div className="flex p-4 flex-col gap-4 items-center md:bg-card md:rounded-2xl md:border md:border-border md:shadow-sm md:p-8">
-                    <div className="flex gap-4 flex-col items-center w-full">
-                        <div className="relative">
-                            <div
-                                className="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-32 w-32 md:h-40 md:w-40 shadow-lg ring-4 ring-card"
-                                style={{
-                                    backgroundImage: `url("${leader.imageUrl}")`,
-                                }}
-                            ></div>
-                            <div className="absolute bottom-0 right-0 bg-card rounded-full p-1 shadow-md">
-                                <div className="bg-primary/10 rounded-full w-8 h-8 flex items-center justify-center text-primary">
-                                    <span className="material-symbols-outlined text-sm font-bold">
-                                        public
+                {/* Text Info */}
+                <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left gap-2">
+                    <div className="flex flex-col">
+                        <h1 className="text-3xl md:text-4xl font-black tracking-tight">{leader.name}</h1>
+                        <p className="text-muted-foreground text-lg">{leader.office} of {leader.country.name}</p>
+                        <p className="text-sm text-muted-foreground mt-1 font-medium">
+                            Term: {leader.terms.map(t => new Date(t.startDate).getFullYear()).join(", ")} - Present
+                        </p>
+                    </div>
+
+                    {/* Summary Statement */}
+                    <p className="text-lg md:text-xl font-medium mt-4 max-w-2xl leading-relaxed">
+                        &quot;{reportCard.summary}&quot;
+                    </p>
+                </div>
+
+                {/* Overall Grade */}
+                <div className={cn("flex flex-col items-center justify-center p-6 rounded-2xl border-2 min-w-[140px]", gradeColor)}>
+                    <span className="text-sm font-bold uppercase tracking-wider opacity-80">Overall Grade</span>
+                    <span className="text-6xl font-black leading-none tracking-tighter mt-1">{reportCard.overallGrade}</span>
+                </div>
+            </header>
+
+            {/* 2. Key Economic Indicators (Core Graphs) */}
+            <section className="py-8 border-b border-border">
+                <div className="mb-6 px-4 md:px-0">
+                    <h2 className="text-2xl font-bold tracking-tight">Key Economic Indicators</h2>
+                    <p className="text-muted-foreground">Core metrics tracking the nation&apos;s financial health.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-4 md:px-0">
+                    {/* Helper to find specific metric data */}
+                    {[
+                        { label: 'GDP per capita', key: 'GDP per capita' },
+                        { label: 'Inflation', key: 'Inflation' },
+                        { label: 'Unemployment', key: 'Unemployment' }
+                    ].map(indicator => {
+                        const allMetrics = reportCard.pillars.flatMap(p => p.metrics);
+                        const metric = allMetrics.find(m => m.metric.label.includes(indicator.key));
+
+                        if (!metric) return null;
+
+                        return (
+                            <div key={indicator.key} className="bg-card border border-border rounded-xl p-4 shadow-sm">
+                                <h3 className="font-bold text-sm text-foreground mb-1">{metric.metric.label}</h3>
+                                <div className="flex items-end gap-2 mb-4">
+                                    <span className="text-2xl font-black">{metric.value}</span>
+                                    <span className={`text-sm font-bold mb-1 ${metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground'}`}>
+                                        {metric.trend === 'up' ? '↑' : '↓'} {metric.change}
                                     </span>
                                 </div>
-                            </div>
-                        </div>
-                        <div className="flex flex-col items-center justify-center">
-                            <h1 className="text-foreground text-2xl md:text-3xl font-bold leading-tight tracking-[-0.015em] text-center">
-                                {leader.name}
-                            </h1>
-                            <p className="text-muted-foreground text-base font-normal leading-normal text-center mt-1">
-                                {leader.office} of {leader.country.name}
-                            </p>
-                            <div className="mt-3 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                                <p className="text-primary text-sm font-bold leading-normal text-center">
-                                    Grade: A+ ({currentApproval}/100)
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Desktop-only Share Button */}
-                    <div className="hidden md:flex w-full mt-2">
-                        <button className="w-full flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 rounded-lg font-medium transition-colors">
-                            <span className="material-symbols-outlined text-lg">share</span>
-                            Share Report
-                        </button>
-                    </div>
-                </div>
-
-                {/* Public Perception (Moved to Left Col for Desktop) */}
-                <div className="bg-card border border-border rounded-xl p-6 hidden md:flex flex-col gap-4 shadow-sm">
-                    <h3 className="font-bold text-lg">Public Sentiment</h3>
-                    <SentimentChart />
-                    <div className="flex flex-col gap-3 w-full">
-                        {[
-                            { label: 'Positive', val: '60%', color: 'bg-primary', width: '60%' },
-                            { label: 'Neutral', val: '30%', color: 'bg-slate-400', width: '30%' },
-                            { label: 'Negative', val: '10%', color: 'bg-red-500', width: '10%' },
-                        ].map(item => (
-                            <div key={item.label}>
-                                <div className="flex items-center justify-between w-full mb-1">
-                                    <div className="flex items-center gap-2">
-                                        <span className={`w-3 h-3 rounded-full ${item.color}`}></span>
-                                        <span className="text-foreground text-sm font-medium">{item.label}</span>
-                                    </div>
-                                    <span className="text-muted-foreground text-sm font-bold">{item.val}</span>
-                                </div>
-                                <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden">
-                                    <div className={`h-full ${item.color}`} style={{ width: item.width }}></div>
+                                <div className="h-[150px]">
+                                    <MetricChart
+                                        title=""
+                                        unit={metric.metric.unit}
+                                        data={metric.history}
+                                        dataKeys={[{ key: "value", color: "var(--primary)", label: metric.metric.label }]}
+                                        className="h-full border-0 shadow-none p-0"
+                                    />
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        )
+                    })}
                 </div>
-            </div>
+            </section>
 
-            {/* RIGHT COLUMN: Content */}
-            <div className="flex-1 w-full max-w-3xl flex flex-col gap-6">
-
-                {/* SegmentedButtons (Timeframe) */}
-                <div className="flex px-4 py-3 sticky top-[64px] z-40 bg-background md:static md:bg-transparent md:p-0">
-                    <div className="flex h-10 flex-1 items-center justify-center rounded-lg bg-card border border-border p-1 md:w-auto md:flex-none">
-                        {["1M", "6M", "1Y", "All"].map((label, idx) => (
-                            <label
-                                key={label}
-                                className={`flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-[4px] px-4 transition-all ${idx === 2
-                                    ? "bg-primary text-white shadow-sm"
-                                    : "text-muted-foreground hover:bg-muted"
-                                    }`}
-                            >
-                                <span className="truncate text-sm font-medium">{label}</span>
-                                <input
-                                    className="invisible w-0 absolute"
-                                    name="timeframe"
-                                    type="radio"
-                                    value={label}
-                                    defaultChecked={idx === 2}
-                                />
-                            </label>
-                        ))}
-                    </div>
+            {/* 3. Pillar Overview Grid */}
+            <section className="py-12">
+                <div className="flex items-center justify-between mb-8">
+                    <h2 className="text-2xl font-bold tracking-tight">Report Card Breakdown</h2>
+                    <button className="text-sm font-medium text-primary hover:underline">How is this calculated?</button>
                 </div>
 
-                {/* Approval Trend */}
-                <div className="flex flex-col px-4 md:px-0">
-                    <h2 className="text-foreground tracking-tight text-[22px] font-bold leading-tight text-left pb-2 hidden md:block">
-                        Approval Rating Trend
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {reportCard.pillars.map((pillar) => (
+                        <PillarCard
+                            key={pillar.id}
+                            title={pillar.title}
+                            description={pillar.description}
+                            score={pillar.score}
+                            grade={pillar.grade}
+                            metrics={pillar.metrics}
+                            className="bg-card shadow-sm"
+                        />
+                    ))}
+                </div>
+            </section>
+
+            {/* 4. Public Sentiment & Approval (Context) */}
+            <section className="py-12 border-t border-border mt-8 opacity-90">
+                <div className="mb-8">
+                    <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
+                        <span className="material-symbols-outlined text-muted-foreground">public</span>
+                        Public Sentiment context
                     </h2>
-                    <div className="bg-card rounded-xl p-5 shadow-sm border border-border">
-                        <div className="flex flex-col gap-1 mb-4">
-                            <div className="flex justify-between items-end">
-                                <p className="text-muted-foreground text-sm font-medium">
-                                    Current Approval
-                                </p>
-                                <div className="flex gap-1 items-center bg-green-500/10 px-2 py-0.5 rounded text-green-600">
-                                    <span className="material-symbols-outlined text-[16px]">
-                                        trending_up
-                                    </span>
-                                    <p className="text-sm font-bold">+2.4%</p>
-                                </div>
-                            </div>
-                            <p className="text-foreground tracking-tight text-[32px] font-bold leading-tight">
-                                {leader.terms.length > 0 ? (
-                                    <Badge variant={leader.active ? "default" : "secondary"}>
-                                        {leader.active ? "Active" : "Former"}
-                                    </Badge>
-                                ) : null}
-                            </p>
-                            <div className="w-full aspect-[2/1] md:aspect-[3/1] relative">
-                                <ApprovalTrendChart />
-                            </div>
+                    <p className="text-muted-foreground">Approval ratings are context, not outcomes. They reflect popularity, not necessarily performance.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Approval Chart */}
+                    <div className="bg-card/50 border border-border rounded-xl p-6">
+                        <h3 className="font-semibold mb-4 text-sm uppercase tracking-wide text-muted-foreground">Approval Trend</h3>
+                        <div className="h-[200px]">
+                            <ApprovalTrendChart />
                         </div>
                     </div>
-                </div>
 
-                {/* KPI Grid (Now Charts) */}
-                <div className="flex flex-col px-4 md:px-0">
-                    <h2 className="text-foreground tracking-tight text-[22px] font-bold leading-tight text-left pb-3 pt-4">
-                        Performance Metrics
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {performance.length > 0 ? (
-                            performance.map((item) => (
-                                <MetricChart
-                                    key={item.metric.id}
-                                    title={item.metric.label}
-                                    unit={item.metric.unit === "percent" ? "%" : item.metric.unit === "usd" ? "$" : ""}
-                                    data={item.data}
-                                    dataKeys={[{ key: "value", color: "var(--primary)", label: item.metric.label }]}
-                                    className="border shadow-sm"
-                                />
-                            ))
-                        ) : (
-                            <div className="col-span-full h-32 flex items-center justify-center bg-muted/20 rounded-xl border border-dashed text-muted-foreground">
-                                No metric data available for the selected term.
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* Public Perception (Mobile Only) */}
-                <div className="md:hidden">
-                    <h2 className="text-foreground tracking-tight text-[22px] font-bold leading-tight px-4 text-left pb-3 pt-4">
-                        Public Perception
-                    </h2>
-                    <div className="flex flex-col gap-6 px-4 pb-4 items-center">
+                    {/* Sentiment Breakdown */}
+                    <div className="bg-card/50 border border-border rounded-xl p-6">
+                        <h3 className="font-semibold mb-4 text-sm uppercase tracking-wide text-muted-foreground">Current Sentiment</h3>
                         <SentimentChart />
-                        <div className="flex flex-col gap-3 w-full">
-                            {[
-                                { label: 'Positive', val: '60%', color: 'bg-primary', width: '60%' },
-                                { label: 'Neutral', val: '30%', color: 'bg-slate-400', width: '30%' },
-                                { label: 'Negative', val: '10%', color: 'bg-red-500', width: '10%' },
-                            ].map(item => (
-                                <div key={item.label}>
-                                    <div className="flex items-center justify-between w-full mb-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className={`w-3 h-3 rounded-full ${item.color}`}></span>
-                                            <span className="text-foreground text-sm font-medium">{item.label}</span>
-                                        </div>
-                                        <span className="text-muted-foreground text-sm font-bold">{item.val}</span>
-                                    </div>
-                                    <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden">
-                                        <div className={`h-full ${item.color}`} style={{ width: item.width }}></div>
-                                    </div>
+                        <div className="mt-4 flex flex-col gap-2">
+                            {/* Mock Stat bars for sentiment */}
+                            <div className="flex items-center text-sm">
+                                <span className="w-16 font-semibold">Positive</span>
+                                <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden mx-2">
+                                    <div className="h-full bg-green-500 w-[60%]"></div>
                                 </div>
-                            ))}
+                                <span className="text-muted-foreground">60%</span>
+                            </div>
+                            <div className="flex items-center text-sm">
+                                <span className="w-16 font-semibold">Negative</span>
+                                <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden mx-2">
+                                    <div className="h-full bg-red-500 w-[25%]"></div>
+                                </div>
+                                <span className="text-muted-foreground">25%</span>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
         </div>
     );
 }

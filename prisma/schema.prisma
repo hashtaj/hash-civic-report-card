@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Country {
+  id        String   @id
+  name      String
+  iso3      String   @unique
+  iso2      String   @unique
+  flagUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leaders      Leader[]
+  observations Observation[]
+}
+
+model Leader {
+  id        String   @id
+  name      String
+  countryId String
+  office    String
+  active    Boolean
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  country Country      @relation(fields: [countryId], references: [id])
+  terms   LeaderTerm[]
+}
+
+model LeaderTerm {
+  id        String    @id
+  leaderId  String
+  label     String
+  startDate DateTime
+  endDate   DateTime?
+  sourceUrl String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  leader Leader @relation(fields: [leaderId], references: [id])
+}
+
+model Metric {
+  id            String   @id
+  category      String
+  label         String
+  unit          String
+  sourceSystem  String
+  indicatorCode String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  observations Observation[]
+}
+
+model Observation {
+  id           String   @id @default(cuid())
+  countryId    String
+  metricId     String
+  year         Int
+  value        Float
+  sourceUrl    String?
+  notes        String?
+  sourceSystem String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  country Country @relation(fields: [countryId], references: [id])
+  metric  Metric  @relation(fields: [metricId], references: [id])
+
+  @@unique([countryId, metricId, year])
+}

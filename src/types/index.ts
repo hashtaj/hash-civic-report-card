@@ -1,53 +1,51 @@
+
 export interface Country {
-    id: string; // "IND"
-    name: string; // "India"
-    iso3: string; // "IND"
-    iso2: string; // "IN"
-    region?: string; // Optional, not in MVP CSV
-    flagUrl?: string; // Optional, might need to derive or fetch
+    id: string;
+    name: string;
+    iso3: string;
+    iso2: string;
+    flagUrl: string | null;
 }
 
 export interface Leader {
-    id: string; // "modi"
-    name: string; // "Narendra Modi"
-    countryId: string; // "IND"
-    office: string; // "Prime Minister"
-    party?: string;
-    imageUrl?: string;
-    active?: boolean;
+    id: string;
+    name: string;
+    countryId: string;
+    office: string;
+    active: boolean;
+    imageUrl: string | null;
 }
 
 export interface LeaderTerm {
-    id: string; // "modi_2014"
-    leaderId: string; // "modi"
-    label: string; // "2014-2019"
-    startDate: string; // "2014-05-26"
-    endDate: string | null; // null for present
-    sourceUrl?: string;
+    id: string;
+    leaderId: string;
+    label: string;
+    startDate: Date | string; // Supabase returns string, Prisma returns Date. Handling both.
+    endDate: Date | string | null;
+    sourceUrl: string | null;
 }
 
-export type MetricCategory = "prosperity_stability" | "Economy" | "Health" | "Democracy" | "Environment";
-
 export interface Metric {
-    id: string; // "population_total"
-    category: MetricCategory; // "prosperity_stability" (mapped from pillar)
-    label: string; // "Population, total"
+    id: string;
+    category: string;
+    label: string;
     unit: string;
-    sourceSystem?: string;
-    indicatorCode?: string;
-    trend?: "up" | "down" | "neutral";
+    sourceSystem: string;
+    indicatorCode: string | null;
 }
 
 export interface Observation {
+    id: string;
     countryId: string;
     metricId: string;
     year: number;
     value: number;
-    sourceSystem?: string;
-    sourceUrl?: string;
-    notes?: string;
+    sourceUrl: string | null;
+    notes: string | null;
+    sourceSystem: string | null;
 }
 
+// Joined types
 export interface LeaderWithCountry extends Leader {
     country: Country;
     terms: LeaderTerm[];

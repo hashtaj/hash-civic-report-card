@@ -36,14 +36,16 @@ export function MetricChart({
     };
 
     return (
-        <Card className={className}>
-            <CardHeader>
-                <CardTitle className="text-base font-semibold">{title}</CardTitle>
-            </CardHeader>
-            <CardContent className="pl-0">
-                <div className="h-[300px] w-full">
+        <Card className={`flex flex-col ${className}`}>
+            {title && (
+                <CardHeader>
+                    <CardTitle className="text-base font-semibold">{title}</CardTitle>
+                </CardHeader>
+            )}
+            <CardContent className={`px-2 pb-2 w-full flex-1 min-h-0 ${!title ? "pt-2" : ""}`}>
+                <div className="h-full w-full min-h-[100px]">
                     <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={data} margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
+                        <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
                             <XAxis
                                 dataKey="year"
