@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ApprovalTrendChart } from "@/components/approval-trend-chart";
 import { SentimentChart } from "@/components/sentiment-chart";
-import { getCountryById } from "@/services/mock-data";
+import { getCountryById, getCountryPerformance } from "@/services/data-service";
 import { notFound } from "next/navigation";
+import { MetricChart } from "@/components/metric-chart";
 
 export default async function CountryPage({ params }: { params: Promise<{ countryId: string }> }) {
     const { countryId } = await params;
-    // Mock service expects uppercase ID format for simplicity (since we used IND/USA/BRA/FRA)
-    // But URL might be lowercase. Handling simple conversion.
+    // Try direct ID match first, then ISO codes (handled by service now, but service expects generic string)
     const country = await getCountryById(countryId.toUpperCase());
+    const performance = await getCountryPerformance(countryId.toUpperCase());
 
     if (!country) {
         return notFound();
@@ -113,8 +114,8 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
                             <label
                                 key={label}
                                 className={`flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-[4px] px-4 transition-all ${idx === 2
-                                        ? "bg-primary text-white shadow-sm"
-                                        : "text-muted-foreground hover:bg-muted"
+                                    ? "bg-primary text-white shadow-sm"
+                                    : "text-muted-foreground hover:bg-muted"
                                     }`}
                             >
                                 <span className="truncate text-sm font-medium">{label}</span>
@@ -158,66 +159,28 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
                     </div>
                 </div>
 
-                {/* KPI Grid */}
+                {/* KPI Grid (Now Charts) */}
                 <div className="flex flex-col px-4 md:px-0">
                     <h2 className="text-foreground tracking-tight text-[22px] font-bold leading-tight text-left pb-3 pt-4">
-                        Key Performance Indicators
+                        Performance Indicators
                     </h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        {/* Economy */}
-                        <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-col justify-between h-32 hover:border-primary/50 transition-colors cursor-pointer group">
-                            <div className="flex justify-between items-start">
-                                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-primary">
-                                    <span className="material-symbols-outlined text-[20px]">
-                                        attach_money
-                                    </span>
-                                </div>
-                                <span className="material-symbols-outlined text-muted-foreground group-hover:text-primary transition-colors text-[18px]">
-                                    arrow_forward
-                                </span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {performance.length > 0 ? (
+                            performance.map((item) => (
+                                <MetricChart
+                                    key={item.metric.id}
+                                    title={item.metric.label}
+                                    unit={item.metric.unit === "percent" ? "%" : item.metric.unit === "usd" ? "$" : ""}
+                                    data={item.data}
+                                    dataKeys={[{ key: "value", color: "var(--primary)", label: item.metric.label }]}
+                                    className="border shadow-sm"
+                                />
+                            ))
+                        ) : (
+                            <div className="col-span-full h-32 flex items-center justify-center bg-muted/20 rounded-xl border border-dashed text-muted-foreground">
+                                No metric data available for this country.
                             </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs font-medium mb-1">
-                                    GDP Growth
-                                </p>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-foreground text-xl font-bold">2.4%</span>
-                                    <span className="text-green-600 text-xs font-bold flex items-center">
-                                        <span className="material-symbols-outlined text-[14px]">
-                                            arrow_upward
-                                        </span>{" "}
-                                        0.2%
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        {/* Healthcare */}
-                        <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-col justify-between h-32 hover:border-primary/50 transition-colors cursor-pointer group">
-                            <div className="flex justify-between items-start">
-                                <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg text-red-500">
-                                    <span className="material-symbols-outlined text-[20px]">
-                                        healing
-                                    </span>
-                                </div>
-                                <span className="material-symbols-outlined text-muted-foreground group-hover:text-primary transition-colors text-[18px]">
-                                    arrow_forward
-                                </span>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs font-medium mb-1">
-                                    Healthcare Access
-                                </p>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-foreground text-xl font-bold">8.5</span>
-                                    <span className="text-green-500 text-xs font-bold flex items-center">
-                                        <span className="material-symbols-outlined text-[14px]">
-                                            arrow_upward
-                                        </span>{" "}
-                                        0.1
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                        )}
                     </div>
                 </div>
 

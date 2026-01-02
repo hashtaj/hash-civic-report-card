@@ -1,16 +1,23 @@
+
 import Link from "next/link";
 import { ApprovalTrendChart } from "@/components/approval-trend-chart";
 import { SentimentChart } from "@/components/sentiment-chart";
-import { getLeaderById } from "@/services/mock-data";
+import { getLeaderById, getLeaderPerformance } from "@/services/data-service";
 import { notFound } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { MetricChart } from "@/components/metric-chart";
 
 export default async function LeaderPage({ params }: { params: Promise<{ leaderId: string }> }) {
-    const resolvedParams = await params;
-    const leader = await getLeaderById(resolvedParams.leaderId);
+    const { leaderId } = await params;
+    const leader = await getLeaderById(leaderId);
+    const performance = await getLeaderPerformance(leaderId);
 
     if (!leader) {
-        return notFound();
+        notFound();
     }
+
+    // Calculate generic approval mock for now as it's not in MVP observations yet
+    const currentApproval = 0;
 
     return (
         <div className="relative flex min-h-screen w-full flex-col md:flex-row md:items-start md:justify-center md:gap-8 bg-background pb-24 md:pb-12 md:pt-8 container mx-auto">
@@ -55,11 +62,11 @@ export default async function LeaderPage({ params }: { params: Promise<{ leaderI
                                 {leader.name}
                             </h1>
                             <p className="text-muted-foreground text-base font-normal leading-normal text-center mt-1">
-                                {leader.role} of {leader.country.name}
+                                {leader.office} of {leader.country.name}
                             </p>
                             <div className="mt-3 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
                                 <p className="text-primary text-sm font-bold leading-normal text-center">
-                                    Grade: A+ ({leader.currentApproval}/100)
+                                    Grade: A+ ({currentApproval}/100)
                                 </p>
                             </div>
                         </div>
@@ -111,8 +118,8 @@ export default async function LeaderPage({ params }: { params: Promise<{ leaderI
                             <label
                                 key={label}
                                 className={`flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-[4px] px-4 transition-all ${idx === 2
-                                        ? "bg-primary text-white shadow-sm"
-                                        : "text-muted-foreground hover:bg-muted"
+                                    ? "bg-primary text-white shadow-sm"
+                                    : "text-muted-foreground hover:bg-muted"
                                     }`}
                             >
                                 <span className="truncate text-sm font-medium">{label}</span>
@@ -147,75 +154,41 @@ export default async function LeaderPage({ params }: { params: Promise<{ leaderI
                                 </div>
                             </div>
                             <p className="text-foreground tracking-tight text-[32px] font-bold leading-tight">
-                                {leader.currentApproval}%
+                                {leader.terms.length > 0 ? (
+                                    <Badge variant={leader.active ? "default" : "secondary"}>
+                                        {leader.active ? "Active" : "Former"}
+                                    </Badge>
+                                ) : null}
                             </p>
-                        </div>
-                        <div className="w-full aspect-[2/1] md:aspect-[3/1] relative">
-                            <ApprovalTrendChart />
+                            <div className="w-full aspect-[2/1] md:aspect-[3/1] relative">
+                                <ApprovalTrendChart />
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {/* KPI Grid */}
+                {/* KPI Grid (Now Charts) */}
                 <div className="flex flex-col px-4 md:px-0">
                     <h2 className="text-foreground tracking-tight text-[22px] font-bold leading-tight text-left pb-3 pt-4">
-                        Key Performance Indicators
+                        Performance Metrics
                     </h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        {/* Economy */}
-                        <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-col justify-between h-32 hover:border-primary/50 transition-colors cursor-pointer group">
-                            <div className="flex justify-between items-start">
-                                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-primary">
-                                    <span className="material-symbols-outlined text-[20px]">
-                                        attach_money
-                                    </span>
-                                </div>
-                                <span className="material-symbols-outlined text-muted-foreground group-hover:text-primary transition-colors text-[18px]">
-                                    arrow_forward
-                                </span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {performance.length > 0 ? (
+                            performance.map((item) => (
+                                <MetricChart
+                                    key={item.metric.id}
+                                    title={item.metric.label}
+                                    unit={item.metric.unit === "percent" ? "%" : item.metric.unit === "usd" ? "$" : ""}
+                                    data={item.data}
+                                    dataKeys={[{ key: "value", color: "var(--primary)", label: item.metric.label }]}
+                                    className="border shadow-sm"
+                                />
+                            ))
+                        ) : (
+                            <div className="col-span-full h-32 flex items-center justify-center bg-muted/20 rounded-xl border border-dashed text-muted-foreground">
+                                No metric data available for the selected term.
                             </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs font-medium mb-1">
-                                    Economy Growth
-                                </p>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-foreground text-xl font-bold">6.8%</span>
-                                    <span className="text-green-600 text-xs font-bold flex items-center">
-                                        <span className="material-symbols-outlined text-[14px]">
-                                            arrow_upward
-                                        </span>{" "}
-                                        0.4%
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        {/* Healthcare */}
-                        <div className="bg-card p-4 rounded-xl shadow-sm border border-border flex flex-col justify-between h-32 hover:border-primary/50 transition-colors cursor-pointer group">
-                            <div className="flex justify-between items-start">
-                                <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg text-red-500">
-                                    <span className="material-symbols-outlined text-[20px]">
-                                        healing
-                                    </span>
-                                </div>
-                                <span className="material-symbols-outlined text-muted-foreground group-hover:text-primary transition-colors text-[18px]">
-                                    arrow_forward
-                                </span>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs font-medium mb-1">
-                                    Healthcare
-                                </p>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-foreground text-xl font-bold">72.4</span>
-                                    <span className="text-red-500 text-xs font-bold flex items-center">
-                                        <span className="material-symbols-outlined text-[14px]">
-                                            arrow_downward
-                                        </span>{" "}
-                                        0.5%
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                        )}
                     </div>
                 </div>
 

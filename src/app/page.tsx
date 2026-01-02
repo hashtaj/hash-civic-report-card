@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTrendingCountries, getTrendingLeaders } from "@/services/mock-data";
+import { getTrendingCountries, getTrendingLeaders } from "@/services/data-service";
 
 export default async function Home() {
   const trendingLeaders = await getTrendingLeaders();

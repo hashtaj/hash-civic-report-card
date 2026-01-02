@@ -1,39 +1,54 @@
 export interface Country {
-    id: string; // ISO3 e.g. "USA"
-    name: string;
-    region: string;
-    flagUrl: string;
+    id: string; // "IND"
+    name: string; // "India"
+    iso3: string; // "IND"
+    iso2: string; // "IN"
+    region?: string; // Optional, not in MVP CSV
+    flagUrl?: string; // Optional, might need to derive or fetch
 }
 
 export interface Leader {
     id: string; // "modi"
-    countryId: string;
-    name: string;
-    role: string; // "Prime Minister"
+    name: string; // "Narendra Modi"
+    countryId: string; // "IND"
+    office: string; // "Prime Minister"
     party?: string;
-    imageUrl: string;
-    currentApproval: number; // 0-100
-    active: boolean;
+    imageUrl?: string;
+    active?: boolean;
 }
 
-export type MetricCategory = "Economy" | "Health" | "Democracy" | "Environment";
+export interface LeaderTerm {
+    id: string; // "modi_2014"
+    leaderId: string; // "modi"
+    label: string; // "2014-2019"
+    startDate: string; // "2014-05-26"
+    endDate: string | null; // null for present
+    sourceUrl?: string;
+}
+
+export type MetricCategory = "prosperity_stability" | "Economy" | "Health" | "Democracy" | "Environment";
 
 export interface Metric {
-    id: string; // "gdp_growth"
-    category: MetricCategory;
-    label: string;
+    id: string; // "population_total"
+    category: MetricCategory; // "prosperity_stability" (mapped from pillar)
+    label: string; // "Population, total"
     unit: string;
+    sourceSystem?: string;
+    indicatorCode?: string;
     trend?: "up" | "down" | "neutral";
 }
 
 export interface Observation {
-    entityId: string; // LeaderID or CountryID
+    countryId: string;
     metricId: string;
-    date: string; // "2024-01-01"
+    year: number;
     value: number;
-    change?: number; // delta from previous
+    sourceSystem?: string;
+    sourceUrl?: string;
+    notes?: string;
 }
 
 export interface LeaderWithCountry extends Leader {
     country: Country;
+    terms: LeaderTerm[];
 }
