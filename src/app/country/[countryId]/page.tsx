@@ -1,11 +1,19 @@
-"use client"
-
 import Link from "next/link";
 import { ApprovalTrendChart } from "@/components/approval-trend-chart";
 import { SentimentChart } from "@/components/sentiment-chart";
+import { getCountryById } from "@/services/mock-data";
+import { notFound } from "next/navigation";
 
-export default function CountryPage() {
-    // Hardcoded mockup data for "United States"
+export default async function CountryPage({ params }: { params: Promise<{ countryId: string }> }) {
+    const { countryId } = await params;
+    // Mock service expects uppercase ID format for simplicity (since we used IND/USA/BRA/FRA)
+    // But URL might be lowercase. Handling simple conversion.
+    const country = await getCountryById(countryId.toUpperCase());
+
+    if (!country) {
+        return notFound();
+    }
+
     return (
         <div className="relative flex min-h-screen w-full flex-col md:flex-row md:items-start md:justify-center md:gap-8 bg-background pb-24 md:pb-12 md:pt-8 container mx-auto">
 
@@ -33,8 +41,7 @@ export default function CountryPage() {
                             <div
                                 className="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-32 w-32 md:h-40 md:w-40 shadow-lg ring-4 ring-card"
                                 style={{
-                                    backgroundImage:
-                                        'url("https://lh3.googleusercontent.com/aida-public/AB6AXuABu0nbJXkV1sKFLK5UuV530OUWVB7yVjRn6hRy9aplMVQzCdPLEuPorzSEpHfMzI8F7P5con_LgUMwkyAwGF-ei4YRRJr-DrznV2pMjPsQPLrzDJi-gFx5ItH0e_KhxhirBgS4Pt0I5oFcCQYRDE8Jl7lwQ2vqwGrRhTyWn9FlkXAX0ifZxqaJW44b1dRedQbtJ2toWxpRjfR0CEYf_j9jVw89rXChQ-6yCl6yOZeN1aQEsjCyt3vJ8nZghsy0-WuenH2xrtsWFHjv")',
+                                    backgroundImage: `url("${country.flagUrl}")`,
                                 }}
                             ></div>
                             <div className="absolute bottom-0 right-0 bg-card rounded-full p-1 shadow-md">
@@ -47,10 +54,10 @@ export default function CountryPage() {
                         </div>
                         <div className="flex flex-col items-center justify-center">
                             <h1 className="text-foreground text-2xl md:text-3xl font-bold leading-tight tracking-[-0.015em] text-center">
-                                United States
+                                {country.name}
                             </h1>
                             <p className="text-muted-foreground text-base font-normal leading-normal text-center mt-1">
-                                North America
+                                {country.region}
                             </p>
                             <div className="mt-3 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
                                 <p className="text-primary text-sm font-bold leading-normal text-center">

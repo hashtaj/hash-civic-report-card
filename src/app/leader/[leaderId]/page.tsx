@@ -1,11 +1,17 @@
-"use client"
-
 import Link from "next/link";
 import { ApprovalTrendChart } from "@/components/approval-trend-chart";
 import { SentimentChart } from "@/components/sentiment-chart";
+import { getLeaderById } from "@/services/mock-data";
+import { notFound } from "next/navigation";
 
-export default function LeaderPage() {
-    // Hardcoded mockup data for "Narendra Modi"
+export default async function LeaderPage({ params }: { params: Promise<{ leaderId: string }> }) {
+    const resolvedParams = await params;
+    const leader = await getLeaderById(resolvedParams.leaderId);
+
+    if (!leader) {
+        return notFound();
+    }
+
     return (
         <div className="relative flex min-h-screen w-full flex-col md:flex-row md:items-start md:justify-center md:gap-8 bg-background pb-24 md:pb-12 md:pt-8 container mx-auto">
 
@@ -33,8 +39,7 @@ export default function LeaderPage() {
                             <div
                                 className="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-32 w-32 md:h-40 md:w-40 shadow-lg ring-4 ring-card"
                                 style={{
-                                    backgroundImage:
-                                        'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBYeOFRr0AotkbPoFbPc_RcOPAMcsiEyy8bmORXpD7MSyMBmG5stIegJ8h4p_CjDrl434JnDtMydF6dgP1N7q3XggycoOcHuHyTcWlJwMyA6x0JM3s60PphOMDExWj11yE--jZAPtEbdHCkP0K1zQNCo3R49bBYc7AHJvISNcRGFtZXFKNkXrViPERnFH70bEDJOSevfSrZbpGmTRvfJA8N6PPz2KQMFffc8-rl0L-JX0iuPgBBX43DoJU2eT8VRWE1fvRQwDSFNcdU")',
+                                    backgroundImage: `url("${leader.imageUrl}")`,
                                 }}
                             ></div>
                             <div className="absolute bottom-0 right-0 bg-card rounded-full p-1 shadow-md">
@@ -47,14 +52,14 @@ export default function LeaderPage() {
                         </div>
                         <div className="flex flex-col items-center justify-center">
                             <h1 className="text-foreground text-2xl md:text-3xl font-bold leading-tight tracking-[-0.015em] text-center">
-                                Narendra Modi
+                                {leader.name}
                             </h1>
                             <p className="text-muted-foreground text-base font-normal leading-normal text-center mt-1">
-                                Prime Minister of India
+                                {leader.role} of {leader.country.name}
                             </p>
                             <div className="mt-3 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
                                 <p className="text-primary text-sm font-bold leading-normal text-center">
-                                    Grade: A+ (88/100)
+                                    Grade: A+ ({leader.currentApproval}/100)
                                 </p>
                             </div>
                         </div>
@@ -78,7 +83,7 @@ export default function LeaderPage() {
                             { label: 'Positive', val: '60%', color: 'bg-primary', width: '60%' },
                             { label: 'Neutral', val: '30%', color: 'bg-slate-400', width: '30%' },
                             { label: 'Negative', val: '10%', color: 'bg-red-500', width: '10%' },
-                        ].map((item) => (
+                        ].map(item => (
                             <div key={item.label}>
                                 <div className="flex items-center justify-between w-full mb-1">
                                     <div className="flex items-center gap-2">
@@ -142,7 +147,7 @@ export default function LeaderPage() {
                                 </div>
                             </div>
                             <p className="text-foreground tracking-tight text-[32px] font-bold leading-tight">
-                                78%
+                                {leader.currentApproval}%
                             </p>
                         </div>
                         <div className="w-full aspect-[2/1] md:aspect-[3/1] relative">
@@ -226,7 +231,7 @@ export default function LeaderPage() {
                                 { label: 'Positive', val: '60%', color: 'bg-primary', width: '60%' },
                                 { label: 'Neutral', val: '30%', color: 'bg-slate-400', width: '30%' },
                                 { label: 'Negative', val: '10%', color: 'bg-red-500', width: '10%' },
-                            ].map((item) => (
+                            ].map(item => (
                                 <div key={item.label}>
                                     <div className="flex items-center justify-between w-full mb-1">
                                         <div className="flex items-center gap-2">

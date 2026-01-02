@@ -1,8 +1,17 @@
 import Link from "next/link";
+import { getTrendingCountries, getTrendingLeaders } from "@/services/mock-data";
 
+export default async function Home() {
+  const trendingLeaders = await getTrendingLeaders();
+  const trendingCountries = await getTrendingCountries();
 
+  // Combine for "Trending Reports" - mix of countries and leaders for demo
+  // For now, let's just show top 3 leaders + 1 country to match the grid feel
+  const trendingItems = [
+    ...trendingLeaders.map(l => ({ type: 'leader', data: l })),
+    ...trendingCountries.slice(0, 1).map(c => ({ type: 'country', data: c }))
+  ];
 
-export default function Home() {
   return (
     <div className="container mx-auto w-full flex flex-col pb-24 md:pb-8">
       {/* Hero */}
@@ -76,93 +85,100 @@ export default function Home() {
         </div>
         {/* Responsive Grid/Scroll */}
         <div className="flex overflow-x-auto gap-4 px-4 pb-2 no-scrollbar snap-x snap-mandatory md:grid md:grid-cols-3 lg:grid-cols-4 md:snap-none md:overflow-visible">
-          {/* Card 1: USA */}
-          <Link href="/country/usa" className="contents">
-            <div className="snap-center shrink-0 w-[260px] md:w-full h-[340px] relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg bg-card">
-              <img
-                alt="United States Capitol"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtt0aMo98STGcDPRlP0cXmXnqVA-2o0HtgViinjN1_7Az0JYZ0DHrIHN_5f3zuNR0sofL6HPNtCkigagxzrBaZqzJaYVa_SPcXsxf5_JdC_YRRAvGTNxN_wZlQweH-0HX4_5hXnX79v8JS6dUph9kwxXpO9VveEL3aZeG238ever8HAaaoM5HyIZG6xx-Yvh0yjU9w7kOzBijNbqUiEfJdltpLBNZlokbl--QO60MMHAkAO-94op9Eo9O52z4EzK6tI96XTBihPMTg"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-              <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1 flex items-center gap-1">
-                <span className="material-symbols-outlined text-green-400 text-sm">
-                  trending_up
-                </span>
-                <span className="text-white text-xs font-bold">+2.4%</span>
-              </div>
-              <div className="absolute bottom-0 left-0 w-full p-5 text-white">
-                <div className="flex items-center gap-2 mb-2">
-                  <img
-                    alt="USA Flag"
-                    className="w-6 h-4 rounded-sm object-cover"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuABu0nbJXkV1sKFLK5UuV530OUWVB7yVjRn6hRy9aplMVQzCdPLEuPorzSEpHfMzI8F7P5con_LgUMwkyAwGF-ei4YRRJr-DrznV2pMjPsQPLrzDJi-gFx5ItH0e_KhxhirBgS4Pt0I5oFcCQYRDE8Jl7lwQ2vqwGrRhTyWn9FlkXAX0ifZxqaJW44b1dRedQbtJ2toWxpRjfR0CEYf_j9jVw89rXChQ-6yCl6yOZeN1aQEsjCyt3vJ8nZghsy0-WuenH2xrtsWFHjv"
-                  />
-                  <span className="text-sm font-medium opacity-90">
-                    United States
-                  </span>
-                </div>
-                <h4 className="text-2xl font-bold mb-3">Economic Score</h4>
-                <div className="flex items-end gap-2">
-                  <span className="text-4xl font-extrabold text-primary">
-                    8.2
-                  </span>
-                  <span className="text-lg text-slate-300 mb-1">/ 10</span>
-                </div>
-                <div className="w-full bg-slate-700/50 rounded-full h-1.5 mt-4 overflow-hidden">
-                  <div
-                    className="bg-primary h-full rounded-full"
-                    style={{ width: "82%" }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </Link>
 
-          {/* Card 2: India */}
-          <Link href="/leader/modi" className="contents">
-            <div className="snap-center shrink-0 w-[260px] md:w-full h-[340px] relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg bg-card">
-              <img
-                alt="Modi"
-                className="absolute inset-0 w-full h-full object-cover grayscale transition-transform duration-500 group-hover:scale-105"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn52LZ3xvOH5M59KrTy2fDn5Nwq9Ge2XRLtk3mZ2jTFMM0NSOQc1wJIqS0OZWQs0uY_40xDeNdN0QQzmaQXeDVMEm2o4FdGBuPIY7yw4FT3C3dTnzBIK-y2pWqV9sNZ_46kWeeLTIjw_W-q2j164r7F9MJkYTRYmLtt8WjirFa0kcKqunjH-x2cR7vAUSvoQxVn4aqA53nGz5s5Q1L0Jwu2AsqYnwHS0Gy3gg5RfzHI9dVp-6taGRIocEDIlfFocsdPTTMlA1uMTpU"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent"></div>
-              <div className="absolute bottom-0 right-[-20px] h-3/4 w-3/4 opacity-40 mix-blend-overlay">
-                <img alt="Silhouette" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9yH30PE3vG70vZ3tgu-NqaMu0odp50mqC60Gi5UK0HfVUm3DpY3Auk6TG9hlyLC2RbWpnG6Z2TV-ey_xM5EQuTfDRcsclghDwDlSwQsWajLhjFVr2lUvMVeRKuIJMX8M1AtcTPtv-EzqVaZ2YLPP6xjwQ8M7TEXgXguXikvtL9wsuNijE6LeWQXvFscsVKmTYMqDayUIo_pEYXhXiritRlZpLpf29F1Eg_74fMiNYIg_1uxxfCie9u5zXWdCdOxtVysX35P5bLC_3" />
-              </div>
-              <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1 flex items-center gap-1">
-                <span className="material-symbols-outlined text-green-400 text-sm">
-                  check_circle
-                </span>
-                <span className="text-white text-xs font-bold">High</span>
-              </div>
-              <div className="absolute bottom-0 left-0 w-full p-5 text-white z-10">
-                <div className="flex items-center gap-2 mb-2">
-                  <img
-                    alt="India Flag"
-                    className="w-6 h-4 rounded-sm object-cover"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcAVUX3AqNSCLlltz0mrZG1fzp-PsreBCZd01neQByiUlg2qWeu73ULHDnOuKT8eIyX6Z1M-M07-h5VzR2eqCy6LNIp1Ecp4PBwBbbZVvD0ck9yJMP63voLculCzF7VNuayloiXDeQiZujNMIn483-ptUQ0aCBuasDM_gKW-0KT3aFqRJGLl_-hiZrQpCmIxQ-r7P2nos8P6RtwPZmfJ2tImWI_OzP9PFv9841O2WXOJ59IVkrjHTlBkkFRznTd_RKBs4KF-CetrbN"
-                  />
-                  <span className="text-sm font-medium opacity-90">India</span>
-                </div>
-                <h4 className="text-xl font-bold mb-1">Narendra Modi</h4>
-                <p className="text-xs text-slate-300 mb-3 uppercase tracking-wider">
-                  Prime Minister
-                </p>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-slate-300">Approval</span>
-                  <span className="text-lg font-bold text-green-400">76%</span>
-                </div>
-                <div className="w-full bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-green-500 h-full rounded-full"
-                    style={{ width: "76%" }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </Link>
+          {trendingItems.map((item, idx) => {
+            if (item.type === 'leader') {
+              const leader = item.data as any; // Quick casting for map
+              return (
+                <Link key={leader.id} href={`/leader/${leader.id}`} className="contents">
+                  <div className="snap-center shrink-0 w-[260px] md:w-full h-[340px] relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg bg-card">
+                    <img
+                      alt={leader.name}
+                      className="absolute inset-0 w-full h-full object-cover grayscale transition-transform duration-500 group-hover:scale-105"
+                      src={leader.imageUrl}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent"></div>
+                    <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-green-400 text-sm">
+                        check_circle
+                      </span>
+                      <span className="text-white text-xs font-bold">High</span>
+                    </div>
+                    <div className="absolute bottom-0 left-0 w-full p-5 text-white z-10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <img
+                          alt={leader.country.name}
+                          className="w-6 h-4 rounded-sm object-cover"
+                          src={leader.country.flagUrl}
+                        />
+                        <span className="text-sm font-medium opacity-90">{leader.country.name}</span>
+                      </div>
+                      <h4 className="text-xl font-bold mb-1">{leader.name}</h4>
+                      <p className="text-xs text-slate-300 mb-3 uppercase tracking-wider">
+                        {leader.role}
+                      </p>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-slate-300">Approval</span>
+                        <span className="text-lg font-bold text-green-400">{leader.currentApproval}%</span>
+                      </div>
+                      <div className="w-full bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className="bg-green-500 h-full rounded-full"
+                          style={{ width: `${leader.currentApproval}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            } else {
+              const country = item.data as any;
+              return (
+                <Link key={country.id} href={`/country/${country.id.toLowerCase()}`} className="contents">
+                  <div className="snap-center shrink-0 w-[260px] md:w-full h-[340px] relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg bg-card">
+                    <img
+                      alt={country.name}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtt0aMo98STGcDPRlP0cXmXnqVA-2o0HtgViinjN1_7Az0JYZ0DHrIHN_5f3zuNR0sofL6HPNtCkigagxzrBaZqzJaYVa_SPcXsxf5_JdC_YRRAvGTNxN_wZlQweH-0HX4_5hXnX79v8JS6dUph9kwxXpO9VveEL3aZeG238ever8HAaaoM5HyIZG6xx-Yvh0yjU9w7kOzBijNbqUiEfJdltpLBNZlokbl--QO60MMHAkAO-94op9Eo9O52z4EzK6tI96XTBihPMTg" // Generic Capitol image for now
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-green-400 text-sm">
+                        trending_up
+                      </span>
+                      <span className="text-white text-xs font-bold">+2.4%</span>
+                    </div>
+                    <div className="absolute bottom-0 left-0 w-full p-5 text-white">
+                      <div className="flex items-center gap-2 mb-2">
+                        <img
+                          alt={country.name}
+                          className="w-6 h-4 rounded-sm object-cover"
+                          src={country.flagUrl}
+                        />
+                        <span className="text-sm font-medium opacity-90">
+                          {country.name}
+                        </span>
+                      </div>
+                      <h4 className="text-2xl font-bold mb-3">Economic Score</h4>
+                      <div className="flex items-end gap-2">
+                        <span className="text-4xl font-extrabold text-primary">
+                          8.2
+                        </span>
+                        <span className="text-lg text-slate-300 mb-1">/ 10</span>
+                      </div>
+                      <div className="w-full bg-slate-700/50 rounded-full h-1.5 mt-4 overflow-hidden">
+                        <div
+                          className="bg-primary h-full rounded-full"
+                          style={{ width: "82%" }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            }
+          })}
+
         </div>
       </div>
 
@@ -233,7 +249,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col items-end shrink-0">
               <span className="text-xs font-bold text-red-500">-0.5</span>
-              <span className="text-[10px] text-muted-foreground">15m ago</span>
+              <span className="text-xs text-muted-foreground">15m ago</span>
             </div>
           </div>
         </div>
