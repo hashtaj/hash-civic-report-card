@@ -13,8 +13,8 @@ export function Header() {
             <div className="flex items-center p-4 justify-between container mx-auto">
                 <div className="flex items-center gap-6">
                     <Link href="/" className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary" style={{ fontSize: "28px" }}>public</span>
-                        <h2 className="text-lg font-bold leading-tight tracking-tight">#CivicReportCard</h2>
+                        <span className="text-primary text-3xl font-black tracking-tighter mr-1">#</span>
+                        <h2 className="text-xl font-bold tracking-tight">Govt Report Card</h2>
                     </Link>
 
                     {/* Desktop Nav */}
